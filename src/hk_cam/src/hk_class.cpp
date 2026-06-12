@@ -84,7 +84,7 @@ int HK_Node::GetStream()
     //    char *sUserName = "admin";
     //    char *sPassword = "air12345678";
     NET_DVR_DEVICEINFO_V30 struDeviceInfo;
-    // int iUserID = NET_DVR_Login_V30(sIP, iPort, sUserName, sPassword, &struDeviceInfo);
+    // Camera connection is currently deployment-specific and kept here for the robot image.
     int iUserID = NET_DVR_Login_V30("192.168.44.64", 8011, "admin", "air12345678", &struDeviceInfo);
     if (iUserID >= 0)
     {

@@ -1,39 +1,18 @@
 #!/home/yjrqz/miniconda3/envs/yolov5/bin/python
 import rclpy
 
-import argparse
 from rclpy.node import Node
 from sensor_msgs.msg import Image
-
-# from protocol.srv import AudioExecute
-# from protocol.msg import AudioPlayExtend
 from std_srvs.srv import Empty
 from std_msgs.msg import String
-# from hk_interfaces.srv import hkcamsrv
 from hk_interfaces.srv import HkCamSrv
 from cv_bridge import CvBridge  
 import shutil
-# # request
-# uint8 mode
-# uint8 on_off
-# uint8 thread_flag
-# uint8 pic_num
-# ---
-# # response
-# bool success
-# uint8 errcode
-# string errtext
-
-
-# import hk_interfaces.srv
 from rclpy.executors import MultiThreadedExecutor
 import threading  
 import cv2
 import sys
 import os
-# conda 环境所在路径
-# sys.path.append(f'/home/yjrqz/miniconda3/envs/yolov5/lib/python3.8/site-packages/')
-# import torch
 import numpy as np
 import time
 import json
@@ -41,37 +20,18 @@ import socket
 
 current_file_abspath = os.path.abspath(__file__)  
   
-# 提取目录部分  
+# The generated gRPC modules live next to this file on the CyberDog2 image.
 directory_path = os.path.dirname(current_file_abspath)  
   
-print("当前文件绝对路径:", current_file_abspath)  
-print("当前文件所在目录:", directory_path)
-
 sys.path.append(directory_path)
 
-# from my_Lib import *
-import my_Lib 
+import my_Lib
 
 
-
-
+# CyberDog2 ROS namespace used by the target device.
 mi_node = "/mi_desktop_48_b0_2d_7b_02_9c/"
 
-# mi_node = ""
 
-class ProtoEncoder():
-    def __init__(self):
-        pass
-        # self.grpc_client = Client(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4])
-        # self.Ptz_cam = Ptz_Camera()
-
-
-
-
-
-
-
-#include <sensor_msgs/msg/image.hpp>
 class hk_cam_slave(Node):
     def __init__(self,name):
         super().__init__(name)
@@ -81,6 +41,7 @@ class hk_cam_slave(Node):
         self.pic_path = "/SDCARD/picture"
         # self.dog_speak.topic_talk("哔哔")
 
+        # Certificate paths are CyberDog2 deployment paths; keep them in sync with the robot image.
         self.grpc_client = my_Lib.Client("127.0.0.1",
                                           "/SDCARD/workspace/cyberdog2_ros2_galactic/grpc_demo/cert/ca-cert.pem",
                                             "/SDCARD/workspace/cyberdog2_ros2_galactic/grpc_demo/cert/client-key.pem",
@@ -97,48 +58,18 @@ class hk_cam_slave(Node):
         self.ptz_control_client = self.create_client(HkCamSrv,
                                                             "PtzControl",
                                                             )
-        self.stop_event = threading.Event()  
-        # self.my_thread = threading.Thread(target=self.thread_task)  
-        # self.stop_event.set()
-        # self.my_thread.start()
-        # time.sleep(1)
-        
-        # self.get_logger().info('-----------------self.stop_event.is_set()1={}'.format(self.stop_event.is_set()))
-        # print(formatted_time)
-        # self.vad_model= torch.hub.load('/media/yjrqz/anything/ubuntu20.04/linux/yolov5/','custom',path='/media/yjrqz/anything/ubuntu20.04/linux/yolov5/best2.pt', source='local')
-        # self.vad_model.conf = 0.6
-        # self.vad_model.iou = 0.4
+        self.stop_event = threading.Event()
     def thread_task(self): 
         self.get_logger().info(f'++++++++++++++{self.stop_event.is_set()}')
         while not self.stop_event.is_set():  
             while not self.ptz_control_client.wait_for_service(timeout_sec=1.0):
                 self.get_logger().info('service not available, waiting again')
 
-            # self.req = HkCamSrv.Request()
-            # self.req.mode = 1
-            # self.req.on_off = 0
-            # self.req.thread_flag = 0
-            # self.req.pic_num = 0
-            # self.req.get_pic = 1
-            # reqs =  self.ptz_control_client.call_async(self.req)
-
-            # while not reqs.done():  
-            #     time.sleep(0.1) 
-            # response = reqs.result()
-            # self.get_logger().info("response.success = {},{}\n".format(response.success,response.errtext))
             self.read_post()
-
-        
-
-            # print("This is running in a separate thread.")  
-            time.sleep(1)  
+            time.sleep(1)
 
     def take_pic(self,name):
         self.req = HkCamSrv.Request()
-        # self.req.mode = 1
-        # self.req.on_off = 0
-        # self.req.thread_flag = 0
-        # self.req.pic_num = 0
         self.req.get_pic = 1
         self.req.get_pic_name = name
         reqs =  self.ptz_control_client.call_async(self.req)
